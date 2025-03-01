@@ -12,7 +12,14 @@ Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware(['auth'])->get('/countries', [CountryController::class, 'index']);
 
-require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';
+Route::group([
+    'middleware' => 'auth',
+    'prefix' => 'countries',
+], function () {
+    Route::get('/', [CountryController::class, 'index']);
+    Route::get('export', [CountryController::class, 'export']);
+});
+
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

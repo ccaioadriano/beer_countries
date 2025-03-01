@@ -44,4 +44,23 @@ class RestCountriesService
         return $response;
     }
 
+    public function exportCountries($filters)
+    {
+
+        $response = Http::retry(5, 300)->get($this->baseUrl . '/all')->throw()->json();
+
+
+        if(isset($filters['lang'])){
+            $response = Http::retry(5, 300)->get($this->baseUrl . '/lang/'. $filters['lang'])->throw()->json();
+        }
+
+        if(isset($filters['region'])){
+            $response = Http::retry(5, 300)->get($this->baseUrl . '/region/'. $filters['region'])->throw()->json();
+        }
+
+        dd($response);
+
+        //exportar para csv ou excel os paises fitrados
+    }
+
 }
