@@ -66,7 +66,7 @@ class RestCountriesService
                 'region' => $item['region'] ?? null,
                 'currencies' =>  $item['currencies'] ?? null,
             ];
-        })), 'countries.xlsx');
+        })), 'countries.xlsx', 's3');
     }
 
 }
