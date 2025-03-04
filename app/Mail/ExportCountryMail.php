@@ -9,20 +9,23 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class ExportCountryMail extends Mailable
 {
     use Queueable, SerializesModels;
 
 
-
+    public $user;
 
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct($user)
     {
+        $this->user = $user;
 
+        Log::info('Email sendo construído para o usuário: ' . ($user ? $user->name : 'Nenhum usuário'));
     }
 
     /**
@@ -42,6 +45,7 @@ class ExportCountryMail extends Mailable
     {
         return new Content(
             view: 'mails.export-country-template',
+            with: ['user' => $this->user],
         );
     }
 

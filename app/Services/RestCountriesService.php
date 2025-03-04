@@ -1,8 +1,11 @@
 <?php
 
 namespace App\Services;
+use App\Events\ReportCountriesCreated;
 use App\Exports\CountriesExport;
 use App\Models\ExportCountryHistory;
+use Auth;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -62,10 +65,20 @@ class RestCountriesService
 
         try {
             $this->exportToExcel($response);
-            ExportCountryHistory::createOrFirst([
+            $historyData = ExportCountryHistory::createOrFirst([
                 'url_file' => Storage::disk('s3')->url('countries.xlsx'),
                 'user_id' => auth()->id()
             ]);
+
+            //dd($historyData);
+
+            if(!$historyData->exists()){
+                //criar um evento para mandar por email que algo inesperado aconteceu ao salvar o arquivo
+            }
+
+            // criar um evento para mandar por email que o arquivo foi salvo com sucesso
+            event(new ReportCountriesCreated(Storage::disk('s3')->url('countries.xlsx'), Auth::user()));
+
         } catch (\Exception $e) {
             Log::error($e->getMessage());
             throw new \Exception($e->getMessage());

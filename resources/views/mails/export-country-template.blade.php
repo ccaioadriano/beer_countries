@@ -57,7 +57,7 @@
     <div class="container">
         <h1>Seu Relatório Está Pronto!</h1>
 
-        <p>Olá {{ auth()->user()->name }},</p>
+        <p>Olá {{ $user->name }},</p>
 
         <p>Temos o prazer de informar que o relatório que você solicitou está pronto e foi anexado a este email.</p>
 
