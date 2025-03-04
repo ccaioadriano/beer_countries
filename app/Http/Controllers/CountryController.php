@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExportCountryRequest;
 use App\Services\RestCountriesService;
 use Illuminate\Http\Request;
+use Log;
 
 class CountryController extends Controller
 {
@@ -22,7 +23,14 @@ class CountryController extends Controller
     public function export(ExportCountryRequest $request, RestCountriesService $countryService)
     {
         $filters = $request->validated();
-        
-        $countryService->exportCountries($filters);
+
+        try {
+            $countryService->exportCountries($filters);
+        } catch (\Exception $e) {
+            Log::error('Erro ao exportar os países: ' . $e->getMessage());
+            return response()->json(['message' => 'Erro ao exportar os países'], 500);
+        }
+
+        return response()->json(['message' => 'Relatório enviado com sucesso!']);
     }
 }

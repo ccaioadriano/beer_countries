@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('export_country_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users','id');
-            $table->string('url_file');
+            $table->string('url_file')->unique();
             $table->timestamps();
         });
     }
