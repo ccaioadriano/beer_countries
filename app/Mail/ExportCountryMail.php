@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
@@ -16,16 +17,16 @@ class ExportCountryMail extends Mailable
     use Queueable, SerializesModels;
 
 
-    public $user;
+    public Authenticatable $user;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($user)
+    public function __construct(Authenticatable $user)
     {
         $this->user = $user;
 
-        Log::info('Email sendo construído para o usuário: ' . ($user ? $user->name : 'Nenhum usuário'));
+        Log::info('Email sendo construído para o usuário: ' . ($user ? $user : 'Nenhum usuário'));
     }
 
     /**

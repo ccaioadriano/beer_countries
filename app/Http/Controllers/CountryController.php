@@ -31,6 +31,6 @@ class CountryController extends Controller
             return response()->json(['message' => 'Erro ao exportar os países'], 500);
         }
 
-        return response()->json(['message' => 'Relatório enviado com sucesso!']);
+        return response()->json(['message' => 'Exportação iniciada. Você receberá um email quando o arquivo estiver pronto.'], 202);
     }
 }

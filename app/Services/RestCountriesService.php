@@ -1,15 +1,13 @@
 <?php
 
 namespace App\Services;
-use App\Events\ReportCountriesCreated;
-use App\Exports\CountriesExport;
+use App\Jobs\ExportCountries;
+use App\Jobs\SendEmailNotification;
 use App\Models\ExportCountryHistory;
-use Auth;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Maatwebsite\Excel\Facades\Excel;
 use Storage;
 
 class RestCountriesService
@@ -51,57 +49,29 @@ class RestCountriesService
         return $response;
     }
 
-    public function exportCountries($filters)
+    public function getCountriesByRegion($region)
     {
-        $response = Http::retry(5, 300)->get($this->baseUrl . '/all')->throw()->json();
-
-        if (isset($filters['lang'])) {
-            $response = Http::retry(5, 300)->get($this->baseUrl . '/lang/' . $filters['lang'])->throw()->json();
-        }
-
-        if (isset($filters['region'])) {
-            $response = Http::retry(5, 300)->get($this->baseUrl . '/region/' . $filters['region'])->throw()->json();
-        }
-
-        try {
-            $this->exportToExcel($response);
-            $historyData = ExportCountryHistory::createOrFirst([
-                'url_file' => Storage::disk('s3')->url('countries.xlsx'),
-                'user_id' => auth()->id()
-            ]);
-
-            //dd($historyData);
-
-            if(!$historyData->exists()){
-                //criar um evento para mandar por email que algo inesperado aconteceu ao salvar o arquivo
-            }
-
-            // criar um evento para mandar por email que o arquivo foi salvo com sucesso
-            event(new ReportCountriesCreated(Storage::disk('s3')->url('countries.xlsx'), Auth::user()));
-
-        } catch (\Exception $e) {
-            Log::error($e->getMessage());
-            throw new \Exception($e->getMessage());
-        }
+        $response = Http::retry(5, 300)->get($this->baseUrl . '/region/' . $region)->throw()->json();
+        return $response;
     }
 
-
-    private function exportToExcel($data)
+    public function getCountriesByLanguage($lang)
     {
-        $fileName = 'countries.xlsx';
-        $isExported = Excel::store(new CountriesExport(collect($data)->map(function ($item) {
-            return [
-                'name' => $item['name']['common'] ?? null,
-                'capital' => $item['capital'] ?? null,
-                'population' => $item['population'] ?? null,
-                'area' => $item['area'] ?? null,
-                'region' => $item['region'] ?? null,
-                'currencies' => $item['currencies'] ?? null,
-            ];
-        })), $fileName, 's3');
+        $response = Http::retry(5, 300)->get($this->baseUrl . '/lang/' . $lang)->throw()->json();
+        return $response;
+    }
 
-        if(!$isExported){
-            throw new \Exception('Erro ao exportar o arquivo');
+    public function exportCountries($filters)
+    {
+        try {
+
+            ExportCountries::withChain([
+                new SendEmailNotification(Auth::user(), 'countries.xlsx'),
+            ])->dispatch($filters);
+
+        } catch (\Throwable $e) {
+            Log::error('Erro ao exportar países: ' . $e->getMessage());
+            throw new \Exception('Falha ao exportar países. Tente novamente mais tarde.');
         }
     }
 }
