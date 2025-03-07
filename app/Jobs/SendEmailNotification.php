@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Mail\ExportCountryMail;
-use Illuminate\Contracts\Auth\Authenticatable;
+use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Mail;
@@ -18,9 +18,9 @@ class SendEmailNotification implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(Authenticatable $user, string $file)
+    public function __construct(User $user, string $file)
     {
-        $this->email = $user;
+        $this->user = $user;
         $this->file = $file;
     }
 
@@ -33,6 +33,6 @@ class SendEmailNotification implements ShouldQueue
             'user' => $this->user,
             'file' => $this->file,
         ]);
-        Mail::to($this->user->email)->send(new ExportCountryMail($this->user));
+        Mail::to($this->user?->email)->send(new ExportCountryMail($this->user));
     }
 }

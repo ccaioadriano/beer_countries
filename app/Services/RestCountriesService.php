@@ -4,6 +4,7 @@ namespace App\Services;
 use App\Jobs\ExportCountries;
 use App\Jobs\SendEmailNotification;
 use App\Models\ExportCountryHistory;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -64,9 +65,10 @@ class RestCountriesService
     public function exportCountries($filters)
     {
         try {
+            $user = User::find(Auth::id());
 
             ExportCountries::withChain([
-                new SendEmailNotification(Auth::user(), 'countries.xlsx'),
+                new SendEmailNotification($user, 'countries.xlsx'),
             ])->dispatch($filters);
 
         } catch (\Throwable $e) {
