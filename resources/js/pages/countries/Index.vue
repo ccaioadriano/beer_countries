@@ -1,16 +1,8 @@
 <script setup lang="ts">
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 
 interface Country {
     name: { official: string };
@@ -58,7 +50,7 @@ const breadcrumbs: BreadcrumbItem[] = [
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead class="w-[100px]"> País </TableHead>
+                        <TableHead class="w-[500px]"> País </TableHead>
                         <TableHead>Região</TableHead>
                         <TableHead>População</TableHead>
                         <TableHead class="text-right"> Area m2 </TableHead>
@@ -73,7 +65,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </TableRow>
                 </TableBody>
             </Table>
-            <div class="mt-4 flex items-center justify-between">
+            <div class="mt-4 flex w-full items-center justify-center">
                 <button
                     @click="changePage(countries.prev_page_url)"
                     :disabled="!countries.prev_page_url"
@@ -82,7 +74,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                     Anterior
                 </button>
 
-                <span>Página {{ countries.current_page }} de {{ countries.last_page }}</span>
+                <span class="mx-4 font-medium">Página {{ countries.current_page }} de {{ countries.last_page }}</span>
 
                 <button
                     @click="changePage(countries.next_page_url)"
