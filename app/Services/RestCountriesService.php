@@ -47,19 +47,58 @@ class RestCountriesService
 
         $response = Http::retry(5, 300)->get($this->baseUrl . '/currency/' . $currency)->throw()->json();
 
-        return $response;
+        $perPage = 10;
+        $page = request()->query('page', 1);
+        $offset = ($page - 1) * $perPage;
+
+        // Cria a coleção paginada
+        $paginatedCountries = new LengthAwarePaginator(
+            array_slice($response, $offset, $perPage),
+            count($response),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+        
+        return $paginatedCountries;
     }
 
     public function getCountriesByRegion($region)
     {
         $response = Http::retry(5, 300)->get($this->baseUrl . '/region/' . $region)->throw()->json();
-        return $response;
+
+        $perPage = 10;
+        $page = request()->query('page', 1);
+        $offset = ($page - 1) * $perPage;
+
+        $paginatedCountries = new LengthAwarePaginator(
+            array_slice($response, $offset, $perPage),
+            count($response),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
+        return $paginatedCountries;
     }
 
     public function getCountriesByLanguage($lang)
     {
         $response = Http::retry(5, 300)->get($this->baseUrl . '/lang/' . $lang)->throw()->json();
-        return $response;
+
+        $perPage = 10;
+        $page = request()->query('page', 1);
+        $offset = ($page - 1) * $perPage;
+
+        $paginatedCountries = new LengthAwarePaginator(
+            array_slice($response, $offset, $perPage),
+            count($response),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
+        return $paginatedCountries;
     }
 
     public function exportCountries($filters)
@@ -69,7 +108,7 @@ class RestCountriesService
 
             ExportCountries::withChain([
                 new SendEmailNotification($user, 'countries.xlsx'),
-            ])->dispatch($filters);
+            ])->dispatch($user,$filters);
 
         } catch (\Throwable $e) {
             Log::error('Erro ao exportar países: ' . $e->getMessage());

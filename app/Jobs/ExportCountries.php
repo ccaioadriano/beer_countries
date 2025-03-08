@@ -22,13 +22,16 @@ class ExportCountries implements ShouldQueue
 
     public $tries = 5;
 
+    protected User $user;
+
     /**
      * Create a new job instance.
      */
-    public function __construct(array $filters, RestCountriesService $restCountriesService = new RestCountriesService)
+    public function __construct(User $user, array $filters, RestCountriesService $restCountriesService = new RestCountriesService)
     {
         $this->filters = $filters;
         $this->restCountriesService = $restCountriesService;
+        $this->user = $user;
     }
 
     /**
@@ -46,16 +49,16 @@ class ExportCountries implements ShouldQueue
             // Aplica os filtros corretamente
             if (isset($this->filters['lang'])) {
                 Log::info('Filtrando por idioma.', ['lang' => $this->filters['lang']]);
-                $response = $this->restCountriesService->getCountriesByLanguage($this->filters['lang']);
+                $response = $this->restCountriesService->getCountriesByLanguage($this->filters['lang'])->items();
             }
 
             if (isset($this->filters['region'])) {
                 Log::info('Filtrando por região.', ['region' => $this->filters['region']]);
-                $response = $this->restCountriesService->getCountriesByRegion($this->filters['region']);
+                $response = $this->restCountriesService->getCountriesByRegion($this->filters['region'])->items();
             }
 
             // Nome do arquivo no S3
-            $fileName = 'countries.xlsx';
+            $fileName = 'countries_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
 
             // Transforma os dados para exportação
             $formattedData = collect($response)->map(function ($item) {
@@ -75,11 +78,9 @@ class ExportCountries implements ShouldQueue
             Excel::store(new CountriesExport($formattedData), $fileName, 's3');
 
             if (Storage::disk('s3')->exists($fileName)) {
-
-                User::find(auth()->id())->reports()->create([
-                    'url_file' => Storage::disk('s3')->url($fileName)
-                ]);
-
+                 $this->user->reports()->create([
+                     'url_file' => Storage::disk('s3')->url($fileName)
+                 ]);
                 Log::info('Arquivo salvo com sucesso no S3.', ['file' => $fileName]);
             } else {
                 Log::warning('O arquivo não foi encontrado no S3 após a exportação.', ['file' => $fileName]);

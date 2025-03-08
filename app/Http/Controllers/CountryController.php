@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExportCountryRequest;
 use App\Services\RestCountriesService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Log;
 
 class CountryController extends Controller
@@ -17,7 +18,7 @@ class CountryController extends Controller
             $countries = $countryService->getCountriesByCurrency($request->currency);
         }
 
-        return $countries;
+        return Inertia::render('countries/Index', ['countries' => $countries->items()]);
     }
 
     public function export(ExportCountryRequest $request, RestCountriesService $countryService)

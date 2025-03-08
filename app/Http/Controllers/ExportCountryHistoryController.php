@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExportCountryHistory;
+use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
 class ExportCountryHistoryController extends Controller
@@ -12,7 +14,8 @@ class ExportCountryHistoryController extends Controller
      */
     public function index()
     {
-        //
+        $histories = ExportCountryHistory::paginate(10);
+        return response()->json($histories);
     }
 
     /**
@@ -60,6 +63,10 @@ class ExportCountryHistoryController extends Controller
      */
     public function destroy(ExportCountryHistory $exportCountryHistory)
     {
-        //
+
+        Storage::disk('s3')->delete($exportCountryHistory->file_path);
+
+        $exportCountryHistory->delete();
+        return response()->json(['message' => 'History deleted successfully']);
     }
 }
