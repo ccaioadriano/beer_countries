@@ -1,24 +1,99 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Country } from '@/types/country';
+import { BreadcrumbItem } from '@/types';
+import { Head, router } from '@inertiajs/vue3';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
-interface Props {
-    countries: Country[];
+interface Country {
+    name: { official: string };
+    region: string;
+    population: number;
+    area: number;
 }
 
-defineProps<Props>();
+interface Pagination {
+    data: Country[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    next_page_url: string | null;
+    prev_page_url: string | null;
+}
+
+interface Props {
+    countries: Pagination;
+}
+
+const props = defineProps<Props>();
+
+// Função para trocar de página
+const changePage = (url: string | null) => {
+    if (url) {
+        router.get(url);
+    }
+};
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Países',
+        href: '/countries',
+    },
+];
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Paises" />
 
-        <ul>
-            <li v-for="country in countries" :key="country.name.official">
-                {{ country.name?.official }}
-            </li>
-        </ul>
+        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead class="w-[100px]"> País </TableHead>
+                        <TableHead>Região</TableHead>
+                        <TableHead>População</TableHead>
+                        <TableHead class="text-right"> Area m2 </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow v-for="country in countries.data">
+                        <TableCell class="font-medium"> {{ country?.name?.official }} </TableCell>
+                        <TableCell>{{ country?.region }}</TableCell>
+                        <TableCell>{{ country?.population }}</TableCell>
+                        <TableCell class="text-right"> {{ country?.area }} </TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+            <div class="mt-4 flex items-center justify-between">
+                <button
+                    @click="changePage(countries.prev_page_url)"
+                    :disabled="!countries.prev_page_url"
+                    class="rounded bg-gray-300 px-4 py-2 disabled:opacity-50"
+                >
+                    Anterior
+                </button>
+
+                <span>Página {{ countries.current_page }} de {{ countries.last_page }}</span>
+
+                <button
+                    @click="changePage(countries.next_page_url)"
+                    :disabled="!countries.next_page_url"
+                    class="rounded bg-gray-300 px-4 py-2 disabled:opacity-50"
+                >
+                    Próximo
+                </button>
+            </div>
+        </div>
     </AppLayout>
 </template>
+
+<style></style>

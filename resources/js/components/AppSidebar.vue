@@ -14,6 +14,11 @@ const mainNavItems: NavItem[] = [
         href: '/dashboard',
         icon: LayoutGrid,
     },
+    {
+        title: 'Países',
+        href: '/countries',
+        icon: LayoutGrid,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
