@@ -33,6 +33,6 @@ class SendEmailNotification implements ShouldQueue
             'user' => $this->user,
             'file' => $this->file,
         ]);
-        Mail::to($this->user?->email)->send(new ExportCountryMail($this->user));
+        Mail::to($this->user?->email)->send(new ExportCountryMail($this->user, $this->file));
     }
 }

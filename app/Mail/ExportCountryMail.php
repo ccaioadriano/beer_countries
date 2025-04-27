@@ -18,14 +18,15 @@ class ExportCountryMail extends Mailable
 
 
     public Authenticatable $user;
+    public string $file;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Authenticatable $user)
+    public function __construct(Authenticatable $user, string $file)
     {
         $this->user = $user;
-
+        $this->file = $file;
         Log::info('Email sendo construído para o usuário: ' . ($user ? $user : 'Nenhum usuário'));
     }
 
@@ -58,7 +59,7 @@ class ExportCountryMail extends Mailable
     public function attachments(): array
     {
         return [
-            Attachment::fromStorage('countries.xlsx')->as('countries_'.now()->format('Y-m-d').'.xlsx'),
+            Attachment::fromStorage($this->file),
         ];
     }
 }

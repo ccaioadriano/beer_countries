@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Events\ReportCountriesCreated;
 use App\Exports\CountriesExport;
 use App\Models\ExportCountryHistory;
 use App\Models\User;
@@ -77,13 +78,16 @@ class ExportCountries implements ShouldQueue
             // Armazena no S3
             Excel::store(new CountriesExport($formattedData), $fileName, 's3');
 
-            if (Storage::disk('s3')->exists($fileName)) {
-                 $this->user->reports()->create([
-                     'url_file' => Storage::disk('s3')->url($fileName)
-                 ]);
-                Log::info('Arquivo salvo com sucesso no S3.', ['file' => $fileName]);
+            if (!Storage::disk('s3')->exists($fileName)) {
+                 if($this->user->reports()->create([
+                    'url_file' => Storage::disk('s3')->url($fileName)
+                ])){
+                    event(new ReportCountriesCreated($fileName, $this->user));
+                    Log::info('Arquivo salvo com sucesso no S3.', ['file' => $fileName]);
+                }
             } else {
-                Log::warning('O arquivo não foi encontrado no S3 após a exportação.', ['file' => $fileName]);
+                Log::warning('O arquivo já existe no s3 não é necessário salvar.', ['file' => $fileName]);
+                SendEmailNotification::dispatch($this->user, $fileName);
             }
 
         } catch (\Throwable $e) {

@@ -25,6 +25,6 @@ class ReportCountriesCreatedListener implements ShouldQueue
      */
     public function handle(ReportCountriesCreated $event): void
     {
-        Mail::to($event->user->email)->send(new ExportCountryMail($event->user));
+        Mail::to($event->user->email)->send(new ExportCountryMail($event->user, $event->file));
     }
 }

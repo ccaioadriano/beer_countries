@@ -106,9 +106,7 @@ class RestCountriesService
         try {
             $user = User::find(Auth::id());
 
-            ExportCountries::withChain([
-                new SendEmailNotification($user, 'countries.xlsx'),
-            ])->dispatch($user,$filters);
+            ExportCountries::dispatch($user,$filters);
 
         } catch (\Throwable $e) {
             Log::error('Erro ao exportar países: ' . $e->getMessage());

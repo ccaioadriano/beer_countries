@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import TableFooter from '@/components/ui/table/TableFooter.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
@@ -64,6 +65,11 @@ const breadcrumbs: BreadcrumbItem[] = [
                         <TableCell class="text-right"> {{ country?.area }} </TableCell>
                     </TableRow>
                 </TableBody>
+                <TableFooter class="font-semibold">
+                    <TableRow>
+                        <TableCell colspan="4" class="p-3 text-right">Total de Registros: {{ countries.total }}</TableCell>
+                    </TableRow>
+                </TableFooter>
             </Table>
             <div class="mt-4 flex w-full items-center justify-center">
                 <button
