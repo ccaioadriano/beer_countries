@@ -58,6 +58,11 @@ class ExportCountries implements ShouldQueue
                 $response = $this->restCountriesService->getCountriesByRegion($this->filters['region'])->items();
             }
 
+            if (isset($this->filters['currency'])) {
+                Log::info('Filtrando por moeda.', ['currency' => $this->filters['currency']]);
+                $response = $this->restCountriesService->getCountriesByCurrency($this->filters['currency'])->items();
+            }
+
             // Nome do arquivo no S3
             $fileName = 'countries_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
 
@@ -78,17 +83,16 @@ class ExportCountries implements ShouldQueue
             // Armazena no S3
             Excel::store(new CountriesExport($formattedData), $fileName, 's3');
 
-            if (!Storage::disk('s3')->exists($fileName)) {
-                 if($this->user->reports()->create([
+
+            if (
+                $this->user->reports()->updateOrCreate([
                     'url_file' => Storage::disk('s3')->url($fileName)
-                ])){
-                    event(new ReportCountriesCreated($fileName, $this->user));
-                    Log::info('Arquivo salvo com sucesso no S3.', ['file' => $fileName]);
-                }
-            } else {
-                Log::warning('O arquivo já existe no s3 não é necessário salvar.', ['file' => $fileName]);
-                SendEmailNotification::dispatch($this->user, $fileName);
+                ])
+            ) {
+                event(new ReportCountriesCreated($fileName, $this->user));
+                Log::info('Arquivo salvo com sucesso no S3.', ['file' => $fileName]);
             }
+
 
         } catch (\Throwable $e) {
             // Log de erro com detalhes da exceção

@@ -18,12 +18,14 @@ class CountryController extends Controller
             $countries = $countryService->getCountriesByCurrency($request->currency);
         }
 
-        return Inertia::render('countries/Index', ['countries' => $countries]);
+        return Inertia::render('countries/Index', ['countries' => $countries, 'filters' => $request->all()]);
     }
 
     public function export(ExportCountryRequest $request, RestCountriesService $countryService)
     {
         $filters = $request->validated();
+
+
 
         try {
             $countryService->exportCountries($filters);

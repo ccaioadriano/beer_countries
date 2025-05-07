@@ -24,6 +24,7 @@ class ExportCountryRequest extends FormRequest
         return [
             'lang' => 'nullable|string',
             'region' => 'nullable|string',
+            'currency' => 'nullable|string',
         ];
     }
 }

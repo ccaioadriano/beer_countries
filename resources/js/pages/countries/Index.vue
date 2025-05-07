@@ -4,6 +4,7 @@ import TableFooter from '@/components/ui/table/TableFooter.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
+import { reactive } from 'vue';
 
 interface Country {
     name: { official: string };
@@ -24,6 +25,9 @@ interface Pagination {
 
 interface Props {
     countries: Pagination;
+    filters?: {
+        currency: string;
+    };
 }
 
 const props = defineProps<Props>();
@@ -41,6 +45,27 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: '/countries',
     },
 ];
+
+const filters = reactive({
+    currency: props.filters?.currency || '',
+});
+
+const applyFilters = () => {
+    const params = new URLSearchParams();
+    if (filters.currency) {
+        params.append('currency', filters.currency);
+    }
+    router.get('/countries', Object.fromEntries(params.entries()));
+};
+
+const exportCountries = () => {
+    const params = new URLSearchParams();
+    if (filters.currency) {
+        params.append('currency', filters.currency);
+    }
+    router.get('/countries/export', Object.fromEntries(params.entries()));
+};
+
 </script>
 
 <template>
@@ -48,6 +73,13 @@ const breadcrumbs: BreadcrumbItem[] = [
         <Head title="Paises" />
 
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+            <div class="flex items-center gap-4">
+                <form @submit.prevent="applyFilters" class="flex items-center gap-4">
+                    <input v-model="filters.currency" type="text" placeholder="Buscar por país" class="rounded border px-4 py-2 text-black" />
+                    <button @click="applyFilters" class="rounded bg-blue-500 px-4 py-2 text-white">Aplicar Filtros</button>
+                </form>
+                <button @click="exportCountries" class="ml-auto rounded bg-green-500 px-4 py-2 text-white">Exportar</button>
+            </div>
             <Table>
                 <TableHeader>
                     <TableRow>
